@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPal — Your AI Study Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink-50: #FFF0F5;
+      --pink-100: #FFD6E7;
+      --pink-200: #FFB3D1;
+      --pink-300: #FF85B5;
+      --pink-400: #FF5599;
+      --pink-500: #E8307A;
+      --pink-600: #C4185E;
+      --pink-700: #9C0F47;
+      --pink-800: #740833;
+      --text: #1A0A11;
+      --muted: #6B3A52;
+      --light: #A06880;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: #fff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid rgba(232,48,122,0.12);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo .mark {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    .nav-logo span { color: var(--pink-500); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn-nav {
+      padding: 8px 18px;
+      background: var(--pink-500);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-nav:hover { background: var(--pink-600); }
+    .btn-nav:active { transform: scale(0.98); }
+
+    /* HERO */
+    .hero {
+      padding: 130px 2rem 100px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pink-50);
+      border: 0.5px solid var(--pink-200);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pink-700);
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(40px, 7vw, 68px);
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--pink-500);
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero {
+      padding: 14px 28px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-hero-primary {
+      background: var(--pink-500);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 20px rgba(232,48,122,0.3);
+    }
+
+    .btn-hero-primary:hover { background: var(--pink-600); box-shadow: 0 6px 28px rgba(232,48,122,0.4); }
+
+    .btn-hero-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 0.5px solid rgba(232,48,122,0.25);
+    }
+
+    .btn-hero-secondary:hover { background: var(--pink-50); }
+
+    .hero-note {
+      font-size: 12px;
+      color: var(--light);
+      margin-top: 1.25rem;
+    }
+
+    /* APP PREVIEW */
+    .preview-wrap {
+      max-width: 860px;
+      margin: 0 auto 100px;
+      padding: 0 2rem;
+    }
+
+    .preview-shell {
+      background: var(--pink-50);
+      border: 0.5px solid var(--pink-200);
+      border-radius: 20px;
+      padding: 6px;
+      box-shadow: 0 20px 60px rgba(232,48,122,0.12), 0 4px 12px rgba(232,48,122,0.08);
+    }
+
+    .preview-bar {
+      background: #fff;
+      border-radius: 15px 15px 0 0;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 0.5px solid rgba(232,48,122,0.1);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    .preview-content {
+      background: var(--pink-50);
+      border-radius: 0 0 15px 15px;
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      min-height: 340px;
+      overflow: hidden;
+    }
+
+    .preview-sidebar {
+      background: #fff;
+      padding: 1.25rem 0;
+      border-right: 0.5px solid rgba(232,48,122,0.1);
+    }
+
+    .ps-logo {
+      padding: 0 1rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 0.5px solid rgba(232,48,122,0.1);
+      margin-bottom: 0.75rem;
+    }
+
+    .ps-mark {
+      width: 26px; height: 26px;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+    }
+
+    .ps-name { font-size: 13px; font-weight: 600; }
+    .ps-name span { color: var(--pink-500); }
+
+    .ps-item {
+      padding: 7px 1rem;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 2px solid transparent;
+    }
+
+    .ps-item.active {
+      background: var(--pink-50);
+      color: var(--pink-600);
+      font-weight: 500;
+      border-left-color: var(--pink-500);
+    }
+
+    .preview-main { padding: 1.25rem; }
+
+    .pm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+
+    .pm-stat {
+      background: #fff;
+      border: 0.5px solid rgba(232,48,122,0.15);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .pm-stat-n { font-size: 20px; font-weight: 600; color: var(--pink-600); }
+    .pm-stat-l { font-size: 10px; color: var(--light); margin-top: 1px; }
+
+    .pm-insight {
+      background: linear-gradient(135deg, #FFF0F5, #FFF5F7);
+      border: 0.5px solid var(--pink-200);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .pm-insight-icon {
+      width: 26px; height: 26px;
+      background: var(--pink-500);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .pm-insight p { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .pm-insight strong { color: var(--pink-600); }
+
+    .pm-tasks { background: #fff; border: 0.5px solid rgba(232,48,122,0.15); border-radius: 10px; padding: 10px 12px; }
+    .pm-task-title { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .pm-task { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid rgba(232,48,122,0.08); font-size: 11px; color: var(--muted); }
+    .pm-badge { font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-left: auto; font-weight: 500; }
+
+    /* FEATURES */
+    section { padding: 80px 2rem; }
+
+    .section-inner { max-width: 1000px; margin: 0 auto; }
+
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pink-600);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 3rem;
+    }
+
+    .feature-card {
+      background: #fff;
+      border: 0.5px solid rgba(232,48,122,0.15);
+      border-radius: 16px;
+      padding: 1.75rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--pink-300);
+      box-shadow: 0 4px 20px rgba(232,48,122,0.08);
+    }
+
+    .feature-icon {
+      width: 44px; height: 44px;
+      background: var(--pink-50);
+      border: 0.5px solid var(--pink-200);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin-bottom: 1rem;
+    }
+
+    .feature-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .feature-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 11px;
+      padding: 2px 8px;
+      background: var(--pink-50);
+      color: var(--pink-700);
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* HOW IT WORKS */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0;
+      margin-top: 3rem;
+      position: relative;
+    }
+
+    .step {
+      padding: 0 1.5rem 0 0;
+      position: relative;
+    }
+
+    .step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -6px;
+      top: 18px;
+      color: var(--pink-300);
+      font-size: 18px;
+    }
+
+    .step-num {
+      width: 38px; height: 38px;
+      background: var(--pink-500);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .step-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .step-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* INNOVATIVE */
+    .innovative-bg {
+      background: linear-gradient(135deg, var(--pink-50) 0%, #FFF5F7 50%, #FFF0F5 100%);
+      border-top: 0.5px solid rgba(232,48,122,0.12);
+      border-bottom: 0.5px solid rgba(232,48,122,0.12);
+    }
+
+    .inno-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 2.5rem;
+    }
+
+    .inno-card {
+      background: #fff;
+      border: 0.5px solid rgba(232,48,122,0.15);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .inno-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .inno-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* TESTIMONIALS */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 2.5rem;
+    }
+
+    .testi {
+      background: #fff;
+      border: 0.5px solid rgba(232,48,122,0.15);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .testi-stars { color: var(--pink-400); font-size: 13px; margin-bottom: 0.75rem; }
+    .testi-text { font-size: 13.5px; color: var(--muted); line-height: 1.7; margin-bottom: 1rem; font-style: italic; }
+    .testi-author { font-size: 13px; font-weight: 600; }
+    .testi-role { font-size: 12px; color: var(--light); }
+
+    /* CTA */
+    .cta-section {
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-700));
+      text-align: center;
+      padding: 100px 2rem;
+      color: #fff;
+    }
+
+    .cta-section h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 5vw, 48px);
+      margin-bottom: 1rem;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+    }
+
+    .cta-section p {
+      font-size: 16px;
+      opacity: 0.85;
+      max-width: 440px;
+      margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+
+    .btn-cta {
+      padding: 14px 32px;
+      background: #fff;
+      color: var(--pink-600);
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+
+    /* FOOTER */
+    footer {
+      background: var(--pink-800);
+      color: rgba(255,255,255,0.6);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .footer-mark {
+      width: 28px; height: 28px;
+      background: var(--pink-400);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    .footer-logo span { font-size: 16px; font-weight: 600; color: #fff; }
+
+    footer p { font-size: 13px; line-height: 1.6; }
+
+    footer a { color: var(--pink-200); text-decoration: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      .preview-content { grid-template-columns: 1fr; }
+      .preview-sidebar { display: none; }
+      .inno-grid { grid-template-columns: 1fr; }
+      .step:not(:last-child)::after { display: none; }
+      .nav-links { display: none; }
+      .pm-stats { grid-template-columns: 1fr 1fr; }
+      .mobile-toggle { display: flex; }
+    }
+
+    /* ===== INTERACTIVITY ADD-ONS ===== */
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 60px; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink-400), var(--pink-600));
+      z-index: 99;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Active nav link */
+    .nav-links a.active { color: var(--pink-600); font-weight: 600; }
+    .nav-links a { position: relative; padding-bottom: 3px; }
+    .nav-links a::after {
+      content: '';
+      position: absolute; left: 0; bottom: -2px;
+      width: 0; height: 2px;
+      background: var(--pink-500);
+      transition: width 0.25s ease;
+    }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    /* Mobile menu toggle button */
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: 0.5px solid rgba(232,48,122,0.25);
+      border-radius: 8px;
+      width: 38px; height: 38px;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .mobile-toggle:hover { background: var(--pink-50); }
+    .mobile-toggle:active { transform: scale(0.92); }
+    .mobile-toggle.open { background: var(--pink-100); }
+
+    /* Mobile dropdown menu */
+    .mobile-menu {
+      position: fixed;
+      top: 60px; left: 0; right: 0;
+      background: #fff;
+      border-bottom: 0.5px solid rgba(232,48,122,0.15);
+      box-shadow: 0 8px 24px rgba(232,48,122,0.1);
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 1.5rem;
+      gap: 4px;
+      z-index: 98;
+      transform: translateY(-12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    .mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .mobile-menu a {
+      padding: 12px 8px;
+      font-size: 15px;
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 0.5px solid rgba(232,48,122,0.08);
+    }
+    .mobile-menu a:active { background: var(--pink-50); }
+
+    /* Button press / ripple feel for ALL buttons */
+    .btn-nav, .btn-hero, .btn-cta {
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-nav:active, .btn-hero:active, .btn-cta:active { transform: scale(0.96); }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.55);
+      transform: scale(0);
+      animation: ripple-anim 0.6s ease-out;
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(3); opacity: 0; }
+    }
+
+    /* Feature/inno/testi cards lift on hover + tap feedback on mobile */
+    .feature-card, .inno-card, .testi { cursor: default; }
+    .feature-card:active, .inno-card:active { transform: scale(0.985); }
+
+    /* Reveal-on-scroll */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* FAQ accordion */
+    .faq-list { margin-top: 2.5rem; max-width: 720px; }
+    .faq-item {
+      background: #fff;
+      border: 0.5px solid rgba(232,48,122,0.15);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .faq-item.open { border-color: var(--pink-300); }
+    .faq-q {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .faq-q:hover { background: var(--pink-50); }
+    .faq-q:active { background: var(--pink-100); }
+    .faq-icon {
+      font-size: 18px;
+      color: var(--pink-500);
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .faq-item.open .faq-a { max-height: 220px; padding: 0 20px 18px; }
+
+    /* Sticky CTA pulse to draw eye + working hover lift */
+    .btn-hero-primary { animation: subtle-pulse 2.8s ease-in-out infinite; }
+    @keyframes subtle-pulse {
+      0%, 100% { box-shadow: 0 4px 20px rgba(232,48,122,0.3); }
+      50% { box-shadow: 0 4px 28px rgba(232,48,122,0.48); }
+    }
+    .btn-hero-primary:hover { animation: none; transform: translateY(-2px); }
+
+    /* Live preview tabs are clickable now */
+    .ps-item { cursor: pointer; transition: background 0.15s, color 0.15s; }
+    .ps-item:hover:not(.active) { background: var(--pink-50); }
+
+    /* Back to top button */
+    .back-to-top {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      width: 44px; height: 44px;
+      background: var(--pink-500);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(232,48,122,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.9);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+    }
+    .back-to-top.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .back-to-top:hover { background: var(--pink-600); }
+    .back-to-top:active { transform: scale(0.9); }
+
+    /* Toast for website */
+    .web-toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--pink-700);
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 30px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 999;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .web-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#top" class="nav-logo">
+    <div class="mark">📚</div>
+    Study<span>Pal</span>
+  </a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#features" data-nav="features">Features</a></li>
+    <li><a href="#how" data-nav="how">How it works</a></li>
+    <li><a href="#innovative" data-nav="innovative">What's new</a></li>
+    <li><a href="#faq" data-nav="faq">FAQ</a></li>
+  </ul>
+  <a href="app.html" class="btn-nav" id="nav-cta">Get started free →</a>
+  <button class="mobile-toggle" id="mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">☰</button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#features" onclick="closeMobileMenu()">Features</a>
+  <a href="#how" onclick="closeMobileMenu()">How it works</a>
+  <a href="#innovative" onclick="closeMobileMenu()">What's new</a>
+  <a href="#faq" onclick="closeMobileMenu()">FAQ</a>
+  <a href="app.html" class="btn-nav" style="justify-content:center;margin-top:8px">Get started free →</a>
+</div>
+
+<!-- SCROLL PROGRESS BAR -->
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-eyebrow">✨ Powered by Claude AI</div>
+  <h1>Study smarter, <em>not harder</em>, with AI by your side</h1>
+  <p>Upload your notes and let StudyPal generate quizzes, flashcards, and a personalised study plan — powered by the latest AI.</p>
+  <div class="hero-cta">
+    <a href="app.html" class="btn-hero btn-hero-primary" id="hero-cta-primary">Start studying free →</a>
+    <a href="#how" class="btn-hero btn-hero-secondary" id="hero-cta-secondary">See how it works</a>
+  </div>
+  <p class="hero-note">No credit card required · Works with PDF, DOCX, TXT, and images</p>
+</section>
+
+<!-- APP PREVIEW -->
+<div class="preview-wrap">
+  <div class="preview-shell">
+    <div class="preview-bar">
+      <div class="dot" style="background:#FF5F57"></div>
+      <div class="dot" style="background:#FFBD2E"></div>
+      <div class="dot" style="background:#28C840"></div>
+    </div>
+    <div class="preview-content">
+      <div class="preview-sidebar">
+        <div class="ps-logo">
+          <div class="ps-mark">📚</div>
+          <div class="ps-name">Study<span>Pal</span></div>
+        </div>
+        <div class="ps-item active" data-tab="overview" onclick="switchPreviewTab('overview', this)">🏠 Overview</div>
+        <div class="ps-item" data-tab="notes" onclick="switchPreviewTab('notes', this)">📄 Notes</div>
+        <div class="ps-item" data-tab="quiz" onclick="switchPreviewTab('quiz', this)">❓ Quiz</div>
+        <div class="ps-item" data-tab="flashcards" onclick="switchPreviewTab('flashcards', this)">🃏 Flashcards</div>
+        <div class="ps-item" data-tab="planner" onclick="switchPreviewTab('planner', this)">📅 Planner</div>
+      </div>
+      <div class="preview-main" id="preview-main">
+        <div class="pm-stats">
+          <div class="pm-stat"><div class="pm-stat-n">4</div><div class="pm-stat-l">Notes uploaded</div></div>
+          <div class="pm-stat"><div class="pm-stat-n">76%</div><div class="pm-stat-l">Avg quiz score</div></div>
+          <div class="pm-stat"><div class="pm-stat-n">5 🔥</div><div class="pm-stat-l">Day streak</div></div>
+        </div>
+        <div class="pm-insight">
+          <div class="pm-insight-icon">✨</div>
+          <p>You're weakest on <strong>Membrane Transport</strong> — review it before your exam Friday.</p>
+        </div>
+        <div class="pm-tasks">
+          <div class="pm-task-title">Today's plan</div>
+          <div class="pm-task">📖 Review Cell Biology Ch4 <span class="pm-badge" style="background:#DBEAFE;color:#1E40AF">30 min</span></div>
+          <div class="pm-task">🃏 10 Flashcards — Transport <span class="pm-badge" style="background:#FFD6E7;color:#9C0F47">15 min</span></div>
+          <div class="pm-task">❓ Quiz: Genetics Basics <span class="pm-badge" style="background:#FEF3C7;color:#92400E">20 min</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <div class="section-eyebrow">Features</div>
+    <h2 class="section-title">Everything you need to<br>ace your exams</h2>
+    <p class="section-sub">StudyPal turns your messy notes into a complete, interactive study system — automatically.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <div class="feature-name">Smart notes upload</div>
+        <div class="feature-desc">Upload PDFs, Word docs, plain text, or even photos of handwritten notes. Claude reads and understands them all.</div>
+        <span class="feature-tag">PDF · DOCX · TXT · Images</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">❓</div>
+        <div class="feature-name">AI quiz generation</div>
+        <div class="feature-desc">Generate multiple-choice quizzes on any topic, at any difficulty. Get instant feedback and full answer explanations.</div>
+        <span class="feature-tag">Easy · Medium · Hard</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🃏</div>
+        <div class="feature-name">Spaced repetition flashcards</div>
+        <div class="feature-desc">Anki-style flashcards that schedule themselves. Rate each card (Again / Hard / Good / Easy) and never forget again.</div>
+        <span class="feature-tag">Spaced repetition</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <div class="feature-name">AI study planner</div>
+        <div class="feature-desc">Tell Claude your exam date and subject — it builds a day-by-day study schedule with built-in rest days.</div>
+        <span class="feature-tag">Personalised</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-name">Topic gap finder</div>
+        <div class="feature-desc">Claude analyses your notes and tells you exactly which topics you're missing or haven't covered well enough.</div>
+        <span class="feature-tag">AI-powered</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-name">Progress tracking</div>
+        <div class="feature-desc">Visual activity heatmap, streak tracking, weak-topic radar, and quiz score history all in one place.</div>
+        <span class="feature-tag">Analytics</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background: var(--pink-50); border-top: 0.5px solid rgba(232,48,122,0.1); border-bottom: 0.5px solid rgba(232,48,122,0.1);">
+  <div class="section-inner">
+    <div class="section-eyebrow">How it works</div>
+    <h2 class="section-title">From notes to exam-ready<br>in four steps</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Upload your notes</div>
+        <div class="step-desc">Drag and drop any file — Claude reads and understands your content instantly.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Claude analyses them</div>
+        <div class="step-desc">AI identifies key concepts, weak spots, and the most important topics to focus on.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Generate study materials</div>
+        <div class="step-desc">Quizzes, flashcards, summaries, and a personalised plan — created in seconds.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Study, track, improve</div>
+        <div class="step-desc">Review your progress, spot your weak areas, and improve your score every session.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INNOVATIVE -->
+<section id="innovative">
+  <div class="section-inner">
+    <div class="section-eyebrow">What makes us different</div>
+    <h2 class="section-title">Not just another<br>study app</h2>
+    <p class="section-sub">StudyPal goes beyond flashcards and quizzes with genuinely intelligent features.</p>
+    <div class="inno-grid">
+      <div class="inno-card">
+        <h3>✨ AI coaching insights</h3>
+        <p>Every time you open the app, Claude tells you exactly what to study based on your quiz history — not a generic reminder, a specific, targeted recommendation.</p>
+      </div>
+      <div class="inno-card">
+        <h3>🔍 Automatic gap detection</h3>
+        <p>Upload your notes and Claude cross-references them against the topic syllabus to find what you've missed — before the exam does.</p>
+      </div>
+      <div class="inno-card">
+        <h3>🧠 True spaced repetition</h3>
+        <p>Unlike most apps that cycle cards randomly, StudyPal uses a proven SM-2 algorithm — cards you find hard come back sooner, easy ones wait longer.</p>
+      </div>
+      <div class="inno-card">
+        <h3>📊 Weakness radar</h3>
+        <p>A live breakdown of your weakest topics with percentage scores, so you always know exactly where to spend your next study session.</p>
+      </div>
+      <div class="inno-card">
+        <h3>🗓️ Adaptive study planning</h3>
+        <p>Tell Claude your exam date. It accounts for your current mastery level, how many days you have left, and builds a realistic, achievable daily plan.</p>
+      </div>
+      <div class="inno-card">
+        <h3>🔥 Streak & motivation system</h3>
+        <p>A streak counter, activity heatmap, and daily goal reminders work together to keep you consistent — because consistency beats cramming, every time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="innovative-bg">
+  <div class="section-inner">
+    <div class="section-eyebrow">Testimonials</div>
+    <h2 class="section-title">Students love StudyPal</h2>
+    <div class="testimonials-grid">
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I uploaded my Biology notes at 10pm and had a full quiz and flashcard set by 10:05. I've never felt this prepared for an exam."</p>
+        <div class="testi-author">Priya S.</div>
+        <div class="testi-role">Medical student, Delhi</div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The gap detection feature caught three entire topics I'd missed from my notes. That alone was worth it."</p>
+        <div class="testi-author">James K.</div>
+        <div class="testi-role">Law student, London</div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The AI study plan is incredible — it actually adjusted based on what I got wrong in quizzes. Feels like having a personal tutor."</p>
+        <div class="testi-author">Anika R.</div>
+        <div class="testi-role">Engineering student, Lucknow</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-inner">
+    <div class="section-eyebrow">FAQ</div>
+    <h2 class="section-title">Questions, answered</h2>
+    <div class="faq-list" id="faq-list"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Your next exam is closer<br>than you think.</h2>
+  <p>Join thousands of students who study smarter with StudyPal. Free to start — no credit card needed.</p>
+  <a href="app.html" class="btn-cta" id="final-cta">Start for free today →</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <div class="footer-mark">📚</div>
+    <span>StudyPal</span>
+  </div>
+  <p>Built with Claude AI · © 2026 StudyPal · <a href="#">Privacy</a> · <a href="#">Terms</a></p>
+</footer>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="back-to-top" onclick="scrollToTop()" aria-label="Back to top">↑</button>
+
+<!-- TOAST -->
+<div class="web-toast" id="web-toast"></div>
+
+<script>
+// =========================================================
+//  MOBILE MENU
+// =========================================================
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const btn = document.getElementById('mobile-toggle');
+  menu.classList.toggle('open');
+  btn.classList.toggle('open');
+  btn.textContent = menu.classList.contains('open') ? '✕' : '☰';
+}
+function closeMobileMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  const btn = document.getElementById('mobile-toggle');
+  btn.classList.remove('open');
+  btn.textContent = '☰';
+}
+
+// =========================================================
+//  SCROLL PROGRESS BAR + BACK TO TOP + ACTIVE NAV
+// =========================================================
+const sections = ['features','how','innovative','faq'];
+
+window.addEventListener('scroll', () => {
+  // progress bar
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  document.getElementById('scroll-progress').style.width = pct + '%';
+
+  // back to top button visibility
+  const btt = document.getElementById('back-to-top');
+  if (scrollTop > 500) btt.classList.add('show');
+  else btt.classList.remove('show');
+
+  // active nav link (scroll-spy)
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= 120 && rect.bottom >= 120) current = id;
+    }
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.nav === current);
+  });
+
+  // reveal on scroll
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight - 80) el.classList.add('visible');
+  });
+});
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =========================================================
+//  SMOOTH SCROLL FOR ALL ANCHOR LINKS
+// =========================================================
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    const targetId = this.getAttribute('href');
+    if (targetId === '#' || targetId.length < 2) return;
+    const target = document.querySelector(targetId);
+    if (target) {
+      e.preventDefault();
+      const offset = target.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: offset, behavior: 'smooth' });
+      closeMobileMenu();
+    }
+  });
+});
+
+// =========================================================
+//  RIPPLE EFFECT ON BUTTON CLICK
+// =========================================================
+document.querySelectorAll('.btn-nav, .btn-hero, .btn-cta').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    const size = Math.max(rect.width, rect.height);
+    ripple.className = 'ripple';
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    this.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+  });
+});
+
+// =========================================================
+//  ANIMATED STAT COUNTERS (in hero preview)
+// =========================================================
+function animateCount(el, target, suffix, duration) {
+  const start = 0;
+  const startTime = performance.now();
+  function tick(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = Math.round(start + (target - start) * eased);
+    el.textContent = val + suffix;
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+let countersStarted = false;
+function maybeStartCounters() {
+  if (countersStarted) return;
+  const preview = document.querySelector('.preview-wrap');
+  if (!preview) return;
+  const rect = preview.getBoundingClientRect();
+  if (rect.top < window.innerHeight - 60) {
+    countersStarted = true;
+    const stats = document.querySelectorAll('.pm-stat-n');
+    if (stats[0]) animateCount(stats[0], 4, '', 800);
+    if (stats[1]) animateCount(stats[1], 76, '%', 900);
+  }
+}
+window.addEventListener('scroll', maybeStartCounters);
+maybeStartCounters();
+
+// =========================================================
+//  LIVE PREVIEW TAB SWITCHING (mock data per tab)
+// =========================================================
+const PREVIEW_CONTENT = {
+  overview: `
+    <div class="pm-stats">
+      <div class="pm-stat"><div class="pm-stat-n">4</div><div class="pm-stat-l">Notes uploaded</div></div>
+      <div class="pm-stat"><div class="pm-stat-n">76%</div><div class="pm-stat-l">Avg quiz score</div></div>
+      <div class="pm-stat"><div class="pm-stat-n">5 🔥</div><div class="pm-stat-l">Day streak</div></div>
+    </div>
+    <div class="pm-insight">
+      <div class="pm-insight-icon">✨</div>
+      <p>You're weakest on <strong>Membrane Transport</strong> — review it before your exam Friday.</p>
+    </div>
+    <div class="pm-tasks">
+      <div class="pm-task-title">Today's plan</div>
+      <div class="pm-task">📖 Review Cell Biology Ch4 <span class="pm-badge" style="background:#DBEAFE;color:#1E40AF">30 min</span></div>
+      <div class="pm-task">🃏 10 Flashcards — Transport <span class="pm-badge" style="background:#FFD6E7;color:#9C0F47">15 min</span></div>
+      <div class="pm-task">❓ Quiz: Genetics Basics <span class="pm-badge" style="background:#FEF3C7;color:#92400E">20 min</span></div>
+    </div>`,
+  notes: `
+    <div class="pm-tasks" style="margin-bottom:10px">
+      <div class="pm-task-title">Uploaded notes</div>
+      <div class="pm-task">📄 Cell Biology Ch3.pdf <span class="pm-badge" style="background:#DBEAFE;color:#1E40AF">2.4 MB</span></div>
+      <div class="pm-task">📄 Genetics Lecture.docx <span class="pm-badge" style="background:#FFD6E7;color:#9C0F47">1.1 MB</span></div>
+      <div class="pm-task">📄 Membrane Transport.pdf <span class="pm-badge" style="background:#DBEAFE;color:#1E40AF">890 KB</span></div>
+    </div>
+    <div class="pm-insight">
+      <div class="pm-insight-icon">☁️</div>
+      <p>Drop a PDF, DOCX, TXT, or image here — Claude reads it instantly.</p>
+    </div>`,
+  quiz: `
+    <div class="pm-insight" style="margin-bottom:10px">
+      <div class="pm-insight-icon">❓</div>
+      <p><strong>Question 2 / 4</strong> — Which transport requires ATP?</p>
+    </div>
+    <div class="pm-tasks">
+      <div class="pm-task">A) Facilitated diffusion</div>
+      <div class="pm-task" style="background:#DCFCE7;border-radius:6px;padding-left:6px">B) Active transport ✓</div>
+      <div class="pm-task">C) Osmosis</div>
+      <div class="pm-task">D) Simple diffusion</div>
+    </div>`,
+  flashcards: `
+    <div class="pm-insight" style="margin-bottom:10px">
+      <div class="pm-insight-icon">🃏</div>
+      <p><strong>Card 3 / 5</strong> — Tap to flip and reveal the answer</p>
+    </div>
+    <div class="pm-tasks">
+      <div class="pm-task-title">What is the powerhouse of the cell?</div>
+      <div class="pm-task">Rate after flipping:</div>
+      <div class="pm-task">🔴 Again &nbsp; 🟡 Hard &nbsp; 🟢 Good &nbsp; 🔵 Easy</div>
+    </div>`,
+  planner: `
+    <div class="pm-insight" style="margin-bottom:10px">
+      <div class="pm-insight-icon">📅</div>
+      <p>10 days until your <strong>Biology exam</strong> — here's this week's plan</p>
+    </div>
+    <div class="pm-tasks">
+      <div class="pm-task">Mon — Review Ch3 <span class="pm-badge" style="background:#DBEAFE;color:#1E40AF">Review</span></div>
+      <div class="pm-task">Wed — Practice Quiz <span class="pm-badge" style="background:#EDE9FE;color:#5B21B6">Quiz</span></div>
+      <div class="pm-task">Fri — Flashcard sprint <span class="pm-badge" style="background:#DCFCE7;color:#166534">Cards</span></div>
+    </div>`,
+};
+
+function switchPreviewTab(tab, el) {
+  document.querySelectorAll('.ps-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const main = document.getElementById('preview-main');
+  main.style.opacity = '0';
+  setTimeout(() => {
+    main.innerHTML = PREVIEW_CONTENT[tab];
+    main.style.opacity = '1';
+  }, 150);
+}
+document.getElementById('preview-main').style.transition = 'opacity 0.15s ease';
+
+// =========================================================
+//  FAQ ACCORDION
+// =========================================================
+const FAQS = [
+  { q: 'Is StudyPal really free to use?', a: 'Yes — the core app (notes, quizzes, flashcards, and planner) is free to use. You just need your own Claude API key to power the AI generation features.' },
+  { q: 'What file types can I upload?', a: 'StudyPal accepts PDF, DOCX, TXT, and image files (PNG/JPG) — including photos of handwritten notes. Claude reads and understands all of them.' },
+  { q: 'Do I need to install anything?', a: 'No. StudyPal runs entirely in your browser as a single HTML file. Just open it — no downloads, no sign-ups, no build steps.' },
+  { q: 'How does the spaced repetition work?', a: 'After flipping a flashcard, you rate how well you knew it (Again, Hard, Good, or Easy). Cards you find difficult come back sooner; easy ones are spaced further apart — so you spend time where it matters most.' },
+  { q: 'Can I use this on my phone?', a: 'Yes — StudyPal is fully responsive and works smoothly on mobile browsers, with a collapsible menu and touch-friendly buttons.' },
+];
+
+function renderFAQ() {
+  const list = document.getElementById('faq-list');
+  list.innerHTML = FAQS.map((f, i) => `
+    <div class="faq-item" id="faq-${i}">
+      <div class="faq-q" onclick="toggleFAQ(${i})">
+        <span>${f.q}</span>
+        <span class="faq-icon">+</span>
+      </div>
+      <div class="faq-a">${f.a}</div>
+    </div>
+  `).join('');
+}
+
+function toggleFAQ(i) {
+  const item = document.getElementById('faq-' + i);
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+renderFAQ();
+
+// =========================================================
+//  TOAST HELPER (used for small confirmations)
+// =========================================================
+function showWebToast(msg) {
+  const t = document.getElementById('web-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// Welcome toast on first load
+window.addEventListener('load', () => {
+  setTimeout(() => showWebToast('👋 Welcome to StudyPal!'), 600);
+});
+
+// =========================================================
+//  REVEAL ON SCROLL — tag sections for fade-in
+// =========================================================
+document.querySelectorAll('.feature-card, .inno-card, .testi, .step').forEach(el => {
+  el.classList.add('reveal');
+});
+// trigger initial check
+window.dispatchEvent(new Event('scroll'));
+</script>
+
+</body>
+</html>

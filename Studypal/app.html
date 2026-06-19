@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyPal — AI Study Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p50:#FFF0F5;--p100:#FFD6E7;--p200:#FFB3D1;--p300:#FF85B5;
+  --p400:#FF5599;--p500:#E8307A;--p600:#C4185E;--p700:#9C0F47;--p800:#740833;
+  --surface:#fff;--bg:#FFF8FB;--border:rgba(232,48,122,0.15);--border2:rgba(232,48,122,0.3);
+  --text:#1A0A11;--muted:#6B3A52;--light:#A06880;
+  --r:10px;--r2:14px;--shadow:0 1px 4px rgba(232,48,122,0.08),0 4px 16px rgba(232,48,122,0.05);
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+/* LAYOUT */
+.shell{display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:210px;background:var(--surface);border-right:0.5px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;transition:width 0.25s}
+.sidebar.collapsed{width:0}
+.sb-logo{padding:18px 16px 14px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--border)}
+.sb-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--p400),var(--p600));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-title{font-size:16px;font-weight:600;white-space:nowrap}.sb-title span{color:var(--p500)}
+.sb-nav{flex:1;padding:8px 0;overflow-y:auto}
+.nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13.5px;color:var(--muted);background:none;border:none;cursor:pointer;border-left:2.5px solid transparent;transition:all 0.15s;text-align:left;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.nav-btn:hover{background:var(--p50);color:var(--text)}
+.nav-btn.active{background:var(--p50);color:var(--p600);font-weight:500;border-left-color:var(--p500)}
+.nav-icon{font-size:17px;flex-shrink:0}
+.sb-footer{padding:12px 14px;border-top:0.5px solid var(--border)}
+.streak-pill{background:var(--p50);border:0.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--p700);font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
+/* TOPBAR */
+.topbar{height:52px;background:var(--surface);border-bottom:0.5px solid var(--border);display:flex;align-items:center;padding:0 1.25rem;gap:12px;flex-shrink:0}
+.menu-btn{background:none;border:none;cursor:pointer;font-size:20px;padding:4px;border-radius:6px;transition:background 0.15s;color:var(--muted)}
+.menu-btn:hover{background:var(--p50);color:var(--p600)}
+.topbar-title{font-size:15px;font-weight:600;flex:1}
+.topbar-sub{font-size:12px;color:var(--light)}
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.page{display:none;padding:1.5rem;flex:1}
+.page.active{display:block}
+/* TYPOGRAPHY */
+.page-title{font-size:20px;font-weight:600;letter-spacing:-0.3px;margin-bottom:2px}
+.page-sub{font-size:12.5px;color:var(--light);margin-bottom:1.25rem}
+/* CARDS */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r2);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.card-title{font-size:13.5px;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r);padding:1rem;box-shadow:var(--shadow)}
+.stat-num{font-size:24px;font-weight:600;color:var(--p500)}
+.stat-lbl{font-size:11px;color:var(--light);margin-top:2px}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-pink{background:var(--p100);color:var(--p700)}
+.b-green{background:#DCFCE7;color:#166534}
+.b-amber{background:#FEF3C7;color:#92400E}
+.b-blue{background:#DBEAFE;color:#1E40AF}
+.b-red{background:#FEE2E2;color:#991B1B}
+.b-purple{background:#EDE9FE;color:#5B21B6}
+/* PROGRESS */
+.prog{height:5px;background:var(--p100);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--p400),var(--p600));border-radius:3px;transition:width 0.4s ease}
+/* BUTTONS */
+.btn{padding:8px 14px;font-size:13px;border:0.5px solid var(--border2);border-radius:8px;background:none;cursor:pointer;color:var(--text);font-family:'DM Sans',sans-serif;font-weight:500;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--p50);border-color:var(--p300)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--p500);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(232,48,122,0.28)}
+.btn-primary:hover{background:var(--p600);border-color:transparent}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-ghost{border-color:transparent;color:var(--light)}
+.btn-ghost:hover{background:var(--p50);color:var(--p600);border-color:var(--border)}
+/* INPUT */
+input[type=text],input[type=date],select,textarea{width:100%;padding:8px 11px;font-size:13px;font-family:'DM Sans',sans-serif;border:0.5px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--text);outline:none;transition:border-color 0.15s,box-shadow 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--p400);box-shadow:0 0 0 3px rgba(232,48,122,0.1)}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+.form-label{font-size:11.5px;color:var(--muted);font-weight:500;margin-bottom:4px;display:block}
+.form-row{margin-bottom:10px}
+/* UPLOAD */
+.upload-zone{border:1.5px dashed var(--p300);border-radius:var(--r2);padding:2.5rem 1.5rem;text-align:center;cursor:pointer;background:var(--p50);transition:all 0.2s;user-select:none}
+.upload-zone:hover,.upload-zone.drag{background:var(--p100);border-color:var(--p500)}
+/* NOTE CHIP */
+.note-chip{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;margin-bottom:7px;transition:border-color 0.15s;cursor:default}
+.note-chip:hover{border-color:var(--p300)}
+/* QUIZ */
+.option{display:flex;align-items:center;gap:12px;padding:10px 13px;border:0.5px solid var(--border);border-radius:8px;margin-bottom:7px;cursor:pointer;font-size:13.5px;transition:all 0.15s;background:var(--surface)}
+.option:hover{background:var(--p50);border-color:var(--p300)}
+.option.correct{background:#DCFCE7;border-color:#86EFAC;color:#14532D;cursor:default}
+.option.wrong{background:#FEE2E2;border-color:#FCA5A5;color:#7F1D1D;cursor:default}
+.option.disabled{cursor:default}
+.opt-letter{width:26px;height:26px;border-radius:50%;background:var(--p100);color:var(--p700);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+/* FLASHCARD */
+.flash-wrap{perspective:900px;height:170px;cursor:pointer;margin-bottom:10px}
+.flash-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(.4,0,.2,1)}
+.flash-wrap.flipped .flash-inner{transform:rotateY(180deg)}
+.flash-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border:0.5px solid var(--border);border-radius:var(--r2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25rem;text-align:center;background:var(--surface);box-shadow:var(--shadow)}
+.flash-back{background:var(--p50);transform:rotateY(180deg)}
+.flash-hint{font-size:11px;color:var(--light);margin-bottom:6px}
+.flash-text{font-size:14.5px;font-weight:500;line-height:1.5}
+.conf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.conf-btn{padding:7px 4px;border-radius:8px;border:0.5px solid;background:none;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;transition:all 0.15s;text-align:center}
+.conf-btn:hover{opacity:0.8;transform:scale(0.97)}
+/* CALENDAR */
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.cal-lbl{font-size:11px;color:var(--light);text-align:center;padding:4px 2px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{background:var(--surface);border:0.5px solid var(--border);border-radius:7px;padding:5px;min-height:62px;font-size:10px;transition:border-color 0.15s;cursor:pointer}
+.cal-cell:hover{border-color:var(--p300)}
+.cal-cell.today{border:1.5px solid var(--p400);background:var(--p50)}
+.cal-cell.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-num{font-size:11px;font-weight:500;color:var(--muted);margin-bottom:3px}
+.cal-cell.today .cal-num{color:var(--p600);font-weight:700}
+.cal-task{padding:2px 4px;border-radius:3px;font-size:10px;font-weight:500;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* HEATMAP */
+.heatmap{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0}
+.hm{aspect-ratio:1;border-radius:3px}
+/* INSIGHT */
+.insight{background:linear-gradient(135deg,var(--p50),#FFF5F7);border:0.5px solid var(--p200);border-radius:var(--r2);padding:1rem;display:flex;gap:10px;align-items:flex-start;margin-bottom:1rem}
+.insight-icon{width:34px;height:34px;background:var(--p500);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+/* AI RESULT */
+.ai-result{background:var(--p50);border:0.5px solid var(--p200);border-radius:var(--r2);padding:1.25rem;margin-top:1rem}
+.ai-result pre{font-size:13px;white-space:pre-wrap;color:var(--muted);line-height:1.75;font-family:'DM Sans',sans-serif}
+/* LOADING */
+.dots{display:inline-flex;gap:3px;align-items:center}
+.dots span{width:5px;height:5px;background:var(--p400);border-radius:50%;animation:bounce 1.1s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.18s}
+.dots span:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,80%,100%{transform:scale(0.7);opacity:0.5}40%{transform:scale(1.2);opacity:1}}
+/* GRID HELPERS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.flex{display:flex;align-items:center;gap:8px}
+.flex-between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--p600);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,0.2);z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s}
+.toast.show{transform:translateY(0);opacity:1}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:var(--r2);padding:1.5rem;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1rem}
+/* RESPONSIVE */
+@media(max-width:640px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,0.1)}
+  .sidebar:not(.collapsed){width:200px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--p200);border-radius:2px}
+/* RIPPLE / TAP FEEDBACK */
+.btn,.nav-btn,.tab-btn,.menu-btn,.option,.conf-btn,.cal-cell,.ps-item,.flash-wrap{-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.btn:active,.nav-btn:active,.tab-btn:active{transform:scale(0.96)}
+.app-ripple{position:absolute;border-radius:50%;background:rgba(232,48,122,0.25);transform:scale(0);animation:app-ripple-anim 0.55s ease-out;pointer-events:none}
+.btn-primary .app-ripple{background:rgba(255,255,255,0.5)}
+@keyframes app-ripple-anim{to{transform:scale(2.8);opacity:0}}
+/* PAGE FADE-IN */
+.page.active{animation:page-fade 0.35s ease}
+@keyframes page-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* STAT CARD POP ON LOAD */
+.stat-card{transition:transform 0.15s ease}
+.stat-card:active{transform:scale(0.96)}
+/* CARD HOVER LIFT (desktop) */
+.card{transition:box-shadow 0.2s ease}
+@media(hover:hover){.card:hover{box-shadow:0 2px 10px rgba(232,48,122,0.1),0 8px 28px rgba(232,48,122,0.08)}}
+
+/* TAB UNDERLINE */
+.tabs{display:flex;gap:2px;border-bottom:0.5px solid var(--border);margin-bottom:1.25rem}
+.tab-btn{padding:8px 14px;font-size:13px;background:none;border:none;cursor:pointer;color:var(--light);border-bottom:2px solid transparent;margin-bottom:-0.5px;font-family:'DM Sans',sans-serif;font-weight:500;transition:color 0.15s;border-radius:4px 4px 0 0}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--p600);border-bottom-color:var(--p500)}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-mark">📚</div>
+      <div class="sb-title">Study<span>Pal</span></div>
+    </div>
+    <nav class="sb-nav">
+      <button class="nav-btn active" data-page="overview" onclick="navigate('overview',this)"><span class="nav-icon">🏠</span>Overview</button>
+      <button class="nav-btn" data-page="notes" onclick="navigate('notes',this)"><span class="nav-icon">📄</span>Notes</button>
+      <button class="nav-btn" data-page="quiz" onclick="navigate('quiz',this)"><span class="nav-icon">❓</span>Quiz</button>
+      <button class="nav-btn" data-page="flashcards" onclick="navigate('flashcards',this)"><span class="nav-icon">🃏</span>Flashcards</button>
+      <button class="nav-btn" data-page="planner" onclick="navigate('planner',this)"><span class="nav-icon">📅</span>Planner</button>
+    </nav>
+    <div class="sb-footer">
+      <div class="streak-pill">🔥 <span id="streak-count">5</span>-day streak!</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main" id="main-content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()" title="Toggle menu">☰</button>
+      <div style="flex:1">
+        <div class="topbar-title" id="topbar-title">Overview</div>
+        <div class="topbar-sub" id="topbar-sub">Wednesday, June 10</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showAIModal()">✨ Ask AI</button>
+    </div>
+
+    <!-- ===== OVERVIEW PAGE ===== -->
+    <div class="page active" id="page-overview">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-notes">4</div>
+          <div class="stat-lbl">Notes uploaded</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-score">76%</div>
+          <div class="stat-lbl">Avg quiz score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-streak">5🔥</div>
+          <div class="stat-lbl">Day streak</div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <div class="insight-icon">✨</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--p700);margin-bottom:3px">AI insight</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.6">You're weakest on <strong style="color:var(--p600)">Membrane Transport</strong> — your last 3 quizzes averaged 38%. Consider reviewing those notes before your exam on June 20.</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Today's plan <span class="badge b-pink">3 tasks</span></div>
+          <div id="today-tasks"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Weak topics</div>
+          <div id="weak-topics"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <div class="card-title">Study activity (last 50 days)</div>
+        <div class="heatmap" id="heatmap"></div>
+        <div class="flex" style="font-size:11px;color:var(--light);gap:6px;margin-top:4px">
+          <span>Less</span>
+          <div style="width:9px;height:9px;border-radius:2px;background:var(--p100)"></div>
+          <div style="width:9px;height:9px;border-radius:2px;background:var(--p200)"></div>
+          <div style="width:9px;height:9px;border-radius:2px;background:var(--p400)"></div>
+          <div style="width:9px;height:9px;border-radius:2px;background:var(--p600)"></div>
+          <span>More</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NOTES PAGE ===== -->
+    <div class="page" id="page-notes">
+      <div class="page-title">Notes</div>
+      <div class="page-sub">Upload your study materials — Claude reads PDF, DOCX, TXT, and images</div>
+
+      <div class="upload-zone" id="drop-zone"
+        onclick="document.getElementById('file-input').click()"
+        ondragover="handleDragOver(event)"
+        ondragleave="handleDragLeave(event)"
+        ondrop="handleDrop(event)">
+        <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" style="display:none" onchange="handleFileInput(event)"/>
+        <div id="upload-inner">
+          <div style="font-size:36px;margin-bottom:10px">☁️</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">Drop your notes here or click to browse</div>
+          <div style="font-size:12.5px;color:var(--light);margin-bottom:14px">PDF, DOCX, TXT, PNG, JPG — all supported</div>
+          <button class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('file-input').click()">Browse files</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <div class="card-title">Uploaded notes <span class="badge b-pink" id="notes-count-badge">4 files</span></div>
+        <div id="notes-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.75rem">What should Claude do with your notes?</div>
+        <div class="grid2" id="ai-actions-grid"></div>
+      </div>
+
+      <div id="ai-result-box" style="display:none" class="ai-result">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div style="font-size:13px;font-weight:600;color:var(--p700)" id="ai-result-title"></div>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ai-result-box').style.display='none'">✕ Dismiss</button>
+        </div>
+        <pre id="ai-result-text"></pre>
+      </div>
+    </div>
+
+    <!-- ===== QUIZ PAGE ===== -->
+    <div class="page" id="page-quiz">
+      <div class="page-title">Quiz</div>
+      <div class="page-sub">Test your knowledge — generate AI quizzes or use the sample</div>
+
+      <div class="card">
+        <div class="card-title">Generate a quiz</div>
+        <div class="grid2">
+          <div class="form-row">
+            <label class="form-label">Topic</label>
+            <input type="text" id="quiz-topic" value="Cell Biology" placeholder="e.g. Photosynthesis"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Difficulty</label>
+            <select id="quiz-diff">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="gen-quiz-btn" onclick="generateQuiz()">✨ Generate quiz with AI</button>
+      </div>
+
+      <!-- Quiz area -->
+      <div id="quiz-progress-area" style="display:none;margin-bottom:1rem">
+        <div class="flex-between" style="margin-bottom:6px">
+          <span style="font-size:13px;color:var(--muted)" id="q-label">Question 1 / 4</span>
+          <span class="badge b-pink" id="q-score-live">Score: 0</span>
+        </div>
+        <div class="prog"><div class="prog-fill" id="q-prog" style="width:25%"></div></div>
+      </div>
+
+      <div id="quiz-area"></div>
+
+      <div id="quiz-done" style="display:none">
+        <div class="card" style="text-align:center;padding:2rem">
+          <div style="font-size:48px;font-weight:600;color:var(--p500)" id="final-score-big"></div>
+          <div style="font-size:13px;color:var(--light);margin-bottom:1.5rem" id="final-score-sub"></div>
+          <div class="flex" style="justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="restartQuiz()">Try again</button>
+            <button class="btn" onclick="generateQuiz()">New quiz ✨</button>
+          </div>
+        </div>
+        <div id="review-area" class="card">
+          <div class="card-title">Answer review</div>
+          <div id="review-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FLASHCARDS PAGE ===== -->
+    <div class="page" id="page-flashcards">
+      <div class="page-title">Flashcards</div>
+      <div class="page-sub">Tap a card to flip · Rate your confidence to schedule next review</div>
+
+      <div class="card">
+        <div class="card-title">Generate cards on a topic</div>
+        <div class="flex" style="gap:8px">
+          <input type="text" id="flash-topic" placeholder="e.g. Photosynthesis, Newton's Laws..." style="flex:1"/>
+          <button class="btn btn-primary" id="gen-flash-btn" onclick="generateFlashcards()" style="white-space:nowrap">✨ Generate</button>
+        </div>
+      </div>
+
+      <div id="flash-progress-area">
+        <div class="flex-between" style="margin-bottom:6px">
+          <span style="font-size:13px;color:var(--muted)" id="flash-label">Card 1 / 5</span>
+          <span style="font-size:12px;color:var(--light)" id="flash-due">Due today: 5 cards</span>
+        </div>
+        <div class="prog" style="margin-bottom:1rem"><div class="prog-fill" id="flash-prog" style="width:20%"></div></div>
+      </div>
+
+      <div class="flash-wrap" id="flash-card" onclick="flipCard()">
+        <div class="flash-inner">
+          <div class="flash-face">
+            <div class="flash-hint" id="flash-front-hint">Tap to reveal answer</div>
+            <div class="flash-text" id="flash-q-text"></div>
+          </div>
+          <div class="flash-face flash-back">
+            <div class="flash-hint">Answer</div>
+            <div class="flash-text" id="flash-a-text"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="conf-grid" id="conf-btns" style="display:none"></div>
+
+      <div style="text-align:center;font-size:12px;color:var(--light);margin-bottom:1rem" id="flip-hint">Tap the card to see the answer</div>
+
+      <div id="flash-done" style="display:none">
+        <div class="card" style="text-align:center;padding:2rem">
+          <div style="font-size:36px;margin-bottom:8px">🎉</div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:6px">Session complete!</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:1.5rem" id="flash-stats"></div>
+          <button class="btn btn-primary" onclick="restartFlash()">Review again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PLANNER PAGE ===== -->
+    <div class="page" id="page-planner">
+      <div class="page-title">Study Planner</div>
+      <div class="page-sub">June 2026 · Plan your sessions around your exam</div>
+
+      <div class="card">
+        <div class="card-title">Generate an AI study plan</div>
+        <div class="grid2">
+          <div class="form-row">
+            <label class="form-label">Subject</label>
+            <input type="text" id="plan-subject" value="Biology" placeholder="e.g. Mathematics"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Exam date</label>
+            <input type="date" id="plan-date" value="2026-06-20"/>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="gen-plan-btn" onclick="generatePlan()">✨ Build my study plan</button>
+        <div id="plan-result" style="display:none;margin-top:1rem;background:var(--p50);border:0.5px solid var(--p200);border-radius:10px;padding:1rem">
+          <div style="font-size:12px;font-weight:600;color:var(--p700);margin-bottom:8px">Your personalised plan</div>
+          <pre id="plan-text" style="font-size:12.5px;white-space:pre-wrap;color:var(--muted);line-height:1.8;font-family:'DM Sans',sans-serif"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:1rem">
+          <div style="font-size:13.5px;font-weight:600">June 2026</div>
+          <button class="btn btn-sm" onclick="showAddTask()">+ Add task</button>
+        </div>
+        <div class="cal-header" id="cal-header"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="flex" style="flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--muted)">
+          <span><span style="display:inline-block;width:8px;height:8px;background:#DBEAFE;border-radius:2px;margin-right:4px"></span>Review</span>
+          <span><span style="display:inline-block;width:8px;height:8px;background:#EDE9FE;border-radius:2px;margin-right:4px"></span>Quiz</span>
+          <span><span style="display:inline-block;width:8px;height:8px;background:#DCFCE7;border-radius:2px;margin-right:4px"></span>Flashcards</span>
+          <span><span style="display:inline-block;width:8px;height:8px;background:#FEE2E2;border-radius:2px;margin-right:4px"></span>Exam</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end shell -->
+
+<!-- AI MODAL -->
+<div class="modal-bg" id="ai-modal">
+  <div class="modal">
+    <div class="flex-between" style="margin-bottom:1rem">
+      <div class="modal-title" style="margin-bottom:0">✨ Ask Claude AI</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeAIModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="form-label">What do you want help with?</label>
+      <textarea id="ai-question" placeholder="e.g. Explain the difference between active and passive transport..."></textarea>
+    </div>
+    <div class="flex-between">
+      <button class="btn btn-ghost btn-sm" onclick="closeAIModal()">Cancel</button>
+      <button class="btn btn-primary" id="ai-ask-btn" onclick="askAI()">Ask Claude →</button>
+    </div>
+    <div id="ai-modal-result" style="display:none;margin-top:1rem;background:var(--p50);border:0.5px solid var(--p200);border-radius:10px;padding:1rem">
+      <pre id="ai-modal-text" style="font-size:13px;white-space:pre-wrap;color:var(--muted);line-height:1.75;font-family:'DM Sans',sans-serif"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-bg" id="add-task-modal">
+  <div class="modal">
+    <div class="flex-between" style="margin-bottom:1rem">
+      <div class="modal-title" style="margin-bottom:0">Add task to calendar</div>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('add-task-modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Day (1–30)</label>
+      <input type="text" id="task-day" placeholder="e.g. 12"/>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Task name</label>
+      <input type="text" id="task-name" placeholder="e.g. Review Chapter 5"/>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Type</label>
+      <select id="task-type">
+        <option value="review">Review</option>
+        <option value="quiz">Quiz</option>
+        <option value="flashcards">Flashcards</option>
+        <option value="exam">Exam</option>
+      </select>
+    </div>
+    <div class="flex-between">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('add-task-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCalTask()">Add task</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// =========================================================
+//  STATE
+// =========================================================
+const state = {
+  page: 'overview',
+  notes: [
+    {id:1,name:'Cell Biology Ch3.pdf',size:'2.4 MB',tag:'Biology',color:'b-blue'},
+    {id:2,name:'Genetics Lecture.docx',size:'1.1 MB',tag:'Genetics',color:'b-pink'},
+    {id:3,name:'Membrane Transport.pdf',size:'890 KB',tag:'Biology',color:'b-blue'},
+    {id:4,name:'Biochemistry Overview.txt',size:'45 KB',tag:'Chemistry',color:'b-amber'},
+  ],
+  quiz: {
+    questions: [
+      {q:'Which organelle produces ATP?',opts:['Nucleus','Ribosome','Mitochondria','Golgi'],ans:2},
+      {q:'What transport requires ATP?',opts:['Facilitated diffusion','Osmosis','Active transport','Simple diffusion'],ans:2},
+      {q:'DNA replication occurs in?',opts:['G1 phase','S phase','G2 phase','Mitosis'],ans:1},
+      {q:'Which molecule carries genetic info from nucleus to ribosome?',opts:['tRNA','rRNA','mRNA','DNA polymerase'],ans:2},
+    ],
+    cur: 0,
+    answers: [],
+    score: 0,
+    active: false,
+    done: false,
+  },
+  flash: {
+    cards: [
+      {q:'What is the powerhouse of the cell?',a:'Mitochondria — produces ATP via oxidative phosphorylation.'},
+      {q:'Define osmosis.',a:'Movement of water across a semi-permeable membrane from low to high solute concentration.'},
+      {q:'Function of the Golgi apparatus?',a:'Processes, packages, and ships proteins and lipids to other organelles or outside the cell.'},
+      {q:'Stages of mitosis (PMAT)?',a:'Prophase → Metaphase → Anaphase → Telophase, followed by cytokinesis.'},
+      {q:'What is a codon?',a:'Three nucleotides in mRNA that code for a specific amino acid during translation.'},
+    ],
+    idx: 0,
+    flipped: false,
+    done: false,
+    stats: {again:0,hard:0,good:0,easy:0},
+  },
+  cal: {
+    8: [{t:'Review Ch3',type:'review'}],
+    9: [{t:'Flashcards',type:'flashcards'}],
+    10: [{t:'Quiz',type:'quiz'},{t:'Flashcards',type:'flashcards'}],
+    11: [{t:'Review Ch4',type:'review'}],
+    12: [{t:'Practice exam',type:'quiz'}],
+    15: [{t:'Genetics',type:'review'}],
+    16: [{t:'Mock exam',type:'quiz'}],
+    17: [{t:'Flashcards',type:'flashcards'}],
+    19: [{t:'⚠️ EXAM',type:'exam'}],
+    20: [{t:'⚠️ Final Exam',type:'exam'}],
+  },
+  quizScores: [],
+};
+
+const TASK_COLORS = {
+  review: {bg:'#DBEAFE',tc:'#1E40AF'},
+  quiz: {bg:'#EDE9FE',tc:'#5B21B6'},
+  flashcards: {bg:'#DCFCE7',tc:'#166534'},
+  exam: {bg:'#FEE2E2',tc:'#991B1B'},
+};
+
+const AI_ACTIONS = [
+  {label:'Generate quiz',emoji:'❓',prompt:'Generate a 5-question multiple choice quiz on Cell Biology covering organelles, transport, and cell division. Be concise.'},
+  {label:'Summarise notes',emoji:'📝',prompt:'Summarise the key concepts from notes on Cell Biology, Genetics, and Biochemistry. Use bullet points. Be concise.'},
+  {label:'Make flashcards',emoji:'🃏',prompt:'Create 6 flashcard question-answer pairs on Cell Biology and Genetics topics. Format as Q: / A: pairs.'},
+  {label:'Find topic gaps',emoji:'🔍',prompt:'Based on notes about Cell Biology and Genetics, what important topics might be missing? List 5 specific gaps concisely.'},
+];
+
+// =========================================================
+//  NAVIGATION
+// =========================================================
+function navigate(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(btn) btn.classList.add('active');
+  const titles = {overview:'Overview',notes:'Notes',quiz:'Quiz',flashcards:'Flashcards',planner:'Study Planner'};
+  document.getElementById('topbar-title').textContent = titles[page];
+  state.page = page;
+  // close sidebar on mobile
+  if(window.innerWidth < 640) document.getElementById('sidebar').classList.add('collapsed');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+// =========================================================
+//  OVERVIEW
+// =========================================================
+function renderOverview() {
+  // Today tasks
+  const tasks = [
+    {icon:'📖',label:'Review Cell Biology Ch 4',time:'30 min',badge:'b-blue'},
+    {icon:'🃏',label:'10 Flashcards — Membrane Transport',time:'15 min',badge:'b-pink'},
+    {icon:'❓',label:'Quiz: Genetics Basics',time:'20 min',badge:'b-amber'},
+  ];
+  document.getElementById('today-tasks').innerHTML = tasks.map((t,i) =>
+    `<div class="flex-between" style="padding:8px 0;${i<tasks.length-1?'border-bottom:0.5px solid var(--border)':''}">
+      <div class="flex" style="gap:8px"><span style="font-size:15px">${t.icon}</span><span style="font-size:13px">${t.label}</span></div>
+      <span class="badge ${t.badge}">${t.time}</span>
+    </div>`
+  ).join('');
+
+  // Weak topics
+  const weak = [
+    {topic:'Membrane Transport',pct:38,badge:'b-red'},
+    {topic:'Cell Division',pct:55,badge:'b-amber'},
+    {topic:'Genetics Basics',pct:72,badge:'b-green'},
+  ];
+  document.getElementById('weak-topics').innerHTML = weak.map(w =>
+    `<div style="margin-bottom:10px">
+      <div class="flex-between" style="margin-bottom:4px">
+        <span style="font-size:12.5px;font-weight:500">${w.topic}</span>
+        <span class="badge ${w.badge}">${w.pct}%</span>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:${w.pct}%"></div></div>
+    </div>`
+  ).join('');
+
+  // Heatmap
+  const vals = [0,1,2,3,2,1,0,2,3,3,1,2,0,1,3,2,2,1,0,1,2,3,1,0,2,3,2,1,0,2,3,2,1,0,2,3,2,1,0,2,3,2,1,2,3,2,1,0,2,1];
+  const cols = ['var(--p100)','var(--p200)','var(--p400)','var(--p600)'];
+  document.getElementById('heatmap').innerHTML = vals.map(v =>
+    `<div class="hm" style="background:${cols[v]}"></div>`
+  ).join('');
+
+  document.getElementById('stat-notes').textContent = state.notes.length;
+}
+
+// =========================================================
+//  NOTES
+// =========================================================
+function renderNotes() {
+  document.getElementById('notes-count-badge').textContent = state.notes.length + ' files';
+  document.getElementById('stat-notes').textContent = state.notes.length;
+  document.getElementById('notes-list').innerHTML = state.notes.length === 0
+    ? '<p style="font-size:13px;color:var(--light);text-align:center;padding:1rem">No notes yet — upload something above!</p>'
+    : state.notes.map(n =>
+      `<div class="note-chip">
+        <span style="font-size:18px">📄</span>
+        <span style="flex:1;font-size:13px;font-weight:500">${n.name}</span>
+        <span style="font-size:11px;color:var(--light);margin-right:6px">${n.size}</span>
+        <span class="badge ${n.color}">${n.tag}</span>
+        <button class="btn btn-ghost btn-sm" onclick="removeNote(${n.id})" style="padding:3px 8px;font-size:12px">✕</button>
+      </div>`
+    ).join('');
+
+  document.getElementById('ai-actions-grid').innerHTML = AI_ACTIONS.map(a =>
+    `<button class="btn" style="justify-content:flex-start;gap:10px;padding:10px 12px;text-align:left;height:auto" onclick="runAction('${a.label}','${a.prompt}')">
+      <span style="font-size:20px">${a.emoji}</span>
+      <div>
+        <div style="font-weight:600;font-size:13px">${a.label}</div>
+        <div style="font-size:11px;color:var(--light);font-weight:400;margin-top:1px">Ask Claude to do this</div>
+      </div>
+    </button>`
+  ).join('');
+}
+
+function removeNote(id) {
+  state.notes = state.notes.filter(n => n.id !== id);
+  renderNotes();
+  showToast('Note removed');
+}
+
+function handleDragOver(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('drag'); }
+function handleDragLeave() { document.getElementById('drop-zone').classList.remove('drag'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag');
+  handleFiles(e.dataTransfer.files);
+}
+function handleFileInput(e) { handleFiles(e.target.files); }
+
+function handleFiles(files) {
+  if(!files.length) return;
+  const inner = document.getElementById('upload-inner');
+  inner.innerHTML = `<div style="font-size:28px;margin-bottom:8px">⏳</div><div style="font-weight:600">Processing...</div><div class="dots" style="margin-top:8px;justify-content:center"><span></span><span></span><span></span></div>`;
+  setTimeout(() => {
+    Array.from(files).forEach((f,i) => {
+      state.notes.unshift({id:Date.now()+i, name:f.name, size:`${(f.size/1024).toFixed(0)} KB`, tag:'New', color:'b-pink'});
+    });
+    renderNotes();
+    inner.innerHTML = `<div style="font-size:28px;margin-bottom:8px">✅</div><div style="font-weight:600">${files.length} file${files.length>1?'s':''} added!</div><div style="font-size:12px;color:var(--light);margin-top:4px">Click to add more</div>`;
+    showToast('Notes uploaded!');
+    setTimeout(()=>{
+      inner.innerHTML = `<div style="font-size:36px;margin-bottom:10px">☁️</div><div style="font-size:14px;font-weight:600;margin-bottom:4px">Drop your notes here or click to browse</div><div style="font-size:12.5px;color:var(--light);margin-bottom:14px">PDF, DOCX, TXT, PNG, JPG — all supported</div><button class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('file-input').click()">Browse files</button>`;
+    }, 2000);
+  }, 1000);
+}
+
+async function runAction(label, prompt) {
+  const box = document.getElementById('ai-result-box');
+  const title = document.getElementById('ai-result-title');
+  const text = document.getElementById('ai-result-text');
+  box.style.display = 'block';
+  title.textContent = '✨ ' + label;
+  text.innerHTML = '<div class="dots"><span></span><span></span><span></span></div> Claude is thinking...';
+  try {
+    const r = await callClaude(prompt);
+    text.textContent = r;
+  } catch(e) {
+    text.textContent = 'AI response: ' + getMockResponse(label);
+  }
+}
+
+// =========================================================
+//  QUIZ
+// =========================================================
+function renderQuizQuestion() {
+  const q = state.quiz;
+  if(q.done){ renderQuizDone(); return; }
+  if(!q.active){ document.getElementById('quiz-area').innerHTML=''; return; }
+
+  const cur = q.questions[q.cur];
+  document.getElementById('quiz-progress-area').style.display='block';
+  document.getElementById('quiz-done').style.display='none';
+  document.getElementById('q-label').textContent = `Question ${q.cur+1} / ${q.questions.length}`;
+  document.getElementById('q-score-live').textContent = `Score: ${q.score}/${q.cur}`;
+  document.getElementById('q-prog').style.width = `${((q.cur+1)/q.questions.length)*100}%`;
+
+  document.getElementById('quiz-area').innerHTML =
+    `<div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:1rem;line-height:1.5">${cur.q}</div>
+      ${cur.opts.map((o,i) =>
+        `<div class="option" id="opt-${i}" onclick="selectAnswer(${i})">
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>${o}
+        </div>`
+      ).join('')}
+    </div>`;
+}
+
+function selectAnswer(i) {
+  const q = state.quiz;
+  if(!q.active || q.done) return;
+  const cur = q.questions[q.cur];
+  // disable all
+  cur.opts.forEach((_,j)=>{
+    const el=document.getElementById('opt-'+j);
+    if(el){el.classList.add('disabled');el.onclick=null;}
+  });
+  document.getElementById('opt-'+cur.ans).classList.add('correct');
+  if(i !== cur.ans) document.getElementById('opt-'+i).classList.add('wrong');
+  const correct = i === cur.ans;
+  if(correct) q.score++;
+  q.answers.push({q:q.cur, selected:i, correct});
+  document.getElementById('q-score-live').textContent = `Score: ${q.score}/${q.cur+1}`;
+
+  setTimeout(()=>{
+    q.cur++;
+    if(q.cur >= q.questions.length){ q.done=true; q.active=false; renderQuizDone(); }
+    else renderQuizQuestion();
+  }, 900);
+}
+
+function renderQuizDone() {
+  const q = state.quiz;
+  const pct = Math.round((q.score/q.questions.length)*100);
+  state.quizScores.push(pct);
+  document.getElementById('quiz-area').innerHTML='';
+  document.getElementById('quiz-progress-area').style.display='none';
+  document.getElementById('quiz-done').style.display='block';
+  document.getElementById('final-score-big').textContent = pct+'%';
+  document.getElementById('final-score-sub').textContent = `${q.score} of ${q.questions.length} correct`;
+  // Review
+  document.getElementById('review-list').innerHTML = q.questions.map((ques,qi)=>{
+    const a = q.answers.find(x=>x.q===qi);
+    return `<div style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px">${qi+1}. ${ques.q}</div>
+      ${ques.opts.map((o,oi)=>`<div class="option ${oi===ques.ans?'correct':a?.selected===oi?'wrong':''}" style="cursor:default;margin-bottom:4px">
+        <span class="opt-letter">${String.fromCharCode(65+oi)}</span>${o}
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function restartQuiz() {
+  const q = state.quiz;
+  q.cur=0; q.score=0; q.answers=[]; q.done=false; q.active=true;
+  document.getElementById('quiz-done').style.display='none';
+  renderQuizQuestion();
+}
+
+async function generateQuiz() {
+  const topic = document.getElementById('quiz-topic').value||'Cell Biology';
+  const diff = document.getElementById('quiz-diff').value;
+  const btn = document.getElementById('gen-quiz-btn');
+  btn.disabled=true;
+  btn.innerHTML='<div class="dots"><span></span><span></span><span></span></div> Generating...';
+
+  const prompt = `Generate a ${diff} difficulty 4-question multiple choice quiz on "${topic}".
+Return ONLY valid JSON array, no markdown, no explanation:
+[{"q":"question text","opts":["A","B","C","D"],"ans":0}]
+where ans is the 0-based index of the correct answer.`;
+
+  try {
+    const text = await callClaude(prompt);
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    state.quiz.questions = parsed;
+  } catch(e) {
+    // use sample
+    state.quiz.questions = [
+      {q:`What is a key concept in ${topic}?`,opts:['Option A','Option B','Option C','Option D'],ans:1},
+      {q:`Which process is central to ${topic}?`,opts:['Respiration','Replication','Translation','Transcription'],ans:0},
+      {q:`${topic} is primarily studied in which field?`,opts:['Physics','Chemistry','Biology','Mathematics'],ans:2},
+      {q:`What molecule is most associated with ${topic}?`,opts:['DNA','ATP','Glucose','Water'],ans:1},
+    ];
+    showToast('Using sample quiz — add API key for AI generation');
+  }
+
+  state.quiz.cur=0; state.quiz.score=0; state.quiz.answers=[]; state.quiz.done=false; state.quiz.active=true;
+  document.getElementById('quiz-done').style.display='none';
+  btn.disabled=false; btn.innerHTML='✨ Generate quiz with AI';
+  renderQuizQuestion();
+}
+
+// =========================================================
+//  FLASHCARDS
+// =========================================================
+function renderFlashcard() {
+  const f = state.flash;
+  if(f.done){ showFlashDone(); return; }
+  const card = f.cards[f.idx];
+  document.getElementById('flash-q-text').textContent = card.q;
+  document.getElementById('flash-a-text').textContent = card.a;
+  document.getElementById('flash-label').textContent = `Card ${f.idx+1} / ${f.cards.length}`;
+  document.getElementById('flash-due').textContent = `Due today: ${f.cards.length} cards`;
+  document.getElementById('flash-prog').style.width = `${((f.idx+1)/f.cards.length)*100}%`;
+  document.getElementById('flash-card').classList.remove('flipped');
+  document.getElementById('conf-btns').style.display='none';
+  document.getElementById('flip-hint').style.display='block';
+  document.getElementById('flash-done').style.display='none';
+  f.flipped = false;
+}
+
+function flipCard() {
+  const f = state.flash;
+  if(f.done) return;
+  f.flipped = !f.flipped;
+  document.getElementById('flash-card').classList.toggle('flipped', f.flipped);
+  if(f.flipped){
+    document.getElementById('flip-hint').style.display='none';
+    renderConfButtons();
+    document.getElementById('conf-btns').style.display='grid';
+  } else {
+    document.getElementById('conf-btns').style.display='none';
+    document.getElementById('flip-hint').style.display='block';
+  }
+}
+
+function renderConfButtons() {
+  const conf = [
+    {label:'Again',color:'#991B1B',bg:'#FEE2E2',border:'#FCA5A5',key:'again',days:1},
+    {label:'Hard',color:'#92400E',bg:'#FEF3C7',border:'#FCD34D',key:'hard',days:3},
+    {label:'Good',color:'#166534',bg:'#DCFCE7',border:'#86EFAC',key:'good',days:7},
+    {label:'Easy',color:'#1E40AF',bg:'#DBEAFE',border:'#93C5FD',key:'easy',days:14},
+  ];
+  document.getElementById('conf-btns').innerHTML = conf.map(c=>
+    `<button class="conf-btn" style="color:${c.color};background:${c.bg};border-color:${c.border}" onclick="rateCard('${c.key}')">
+      ${c.label}<div style="font-size:10px;opacity:0.75;font-weight:400">+${c.days}d</div>
+    </button>`
+  ).join('');
+}
+
+function rateCard(key) {
+  state.flash.stats[key]++;
+  state.flash.idx++;
+  if(state.flash.idx >= state.flash.cards.length){
+    state.flash.done = true;
+    showFlashDone();
+  } else {
+    renderFlashcard();
+  }
+}
+
+function showFlashDone() {
+  const s = state.flash.stats;
+  document.getElementById('flash-card').style.display='none';
+  document.getElementById('flash-progress-area').style.display='none';
+  document.getElementById('conf-btns').style.display='none';
+  document.getElementById('flip-hint').style.display='none';
+  document.getElementById('flash-done').style.display='block';
+  document.getElementById('flash-stats').textContent =
+    `Again: ${s.again} · Hard: ${s.hard} · Good: ${s.good} · Easy: ${s.easy}`;
+}
+
+function restartFlash() {
+  state.flash.idx=0; state.flash.done=false; state.flash.flipped=false;
+  state.flash.stats={again:0,hard:0,good:0,easy:0};
+  document.getElementById('flash-card').style.display='block';
+  document.getElementById('flash-progress-area').style.display='block';
+  document.getElementById('flash-done').style.display='none';
+  renderFlashcard();
+}
+
+async function generateFlashcards() {
+  const topic = document.getElementById('flash-topic').value.trim();
+  if(!topic){ showToast('Enter a topic first!'); return; }
+  const btn = document.getElementById('gen-flash-btn');
+  btn.disabled=true; btn.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `Generate 5 flashcards on "${topic}". Return ONLY valid JSON, no markdown:
+[{"q":"question","a":"short answer (1-2 sentences max)"}]`;
+
+  try {
+    const text = await callClaude(prompt);
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    state.flash.cards = parsed;
+    showToast('5 new flashcards generated!');
+  } catch(e) {
+    state.flash.cards = [
+      {q:`What is the main process in ${topic}?`,a:'This is a core concept requiring structured study and practice.'},
+      {q:`Name a key component of ${topic}.`,a:'There are several important components — review your notes for details.'},
+      {q:`How does ${topic} relate to other topics?`,a:'It connects to multiple areas — cross-referencing helps understanding.'},
+      {q:`What is an example of ${topic} in action?`,a:'Real-world examples help cement abstract concepts.'},
+      {q:`Summarise ${topic} in one sentence.`,a:'A comprehensive understanding requires both theory and application.'},
+    ];
+    showToast('Using sample cards — add API key for AI generation');
+  }
+
+  state.flash.idx=0; state.flash.done=false; state.flash.flipped=false;
+  document.getElementById('flash-card').style.display='block';
+  document.getElementById('flash-progress-area').style.display='block';
+  document.getElementById('flash-done').style.display='none';
+  btn.disabled=false; btn.innerHTML='✨ Generate';
+  document.getElementById('flash-topic').value='';
+  renderFlashcard();
+}
+
+// =========================================================
+//  PLANNER
+// =========================================================
+function renderCalendar() {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  document.getElementById('cal-header').innerHTML = days.map(d=>
+    `<div class="cal-lbl">${d}</div>`
+  ).join('');
+
+  let html = '';
+  for(let i=0;i<0;i++) html += `<div class="cal-cell empty"></div>`; // June 1 = Mon
+  for(let d=1;d<=30;d++){
+    const isToday = d===10;
+    const tasks = state.cal[d]||[];
+    html += `<div class="cal-cell${isToday?' today':''}" onclick="calCellClick(${d})">
+      <div class="cal-num">${d}</div>
+      ${tasks.map(t=>{
+        const c = TASK_COLORS[t.type]||{bg:'#f0f0f0',tc:'#333'};
+        return `<div class="cal-task" style="background:${c.bg};color:${c.tc}">${t.t}</div>`;
+      }).join('')}
+    </div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function calCellClick(day) {
+  document.getElementById('task-day').value = day;
+  document.getElementById('add-task-modal').classList.add('open');
+}
+
+function showAddTask() {
+  document.getElementById('add-task-modal').classList.add('open');
+}
+
+function addCalTask() {
+  const day = parseInt(document.getElementById('task-day').value);
+  const name = document.getElementById('task-name').value.trim();
+  const type = document.getElementById('task-type').value;
+  if(!day||day<1||day>30||!name){ showToast('Fill in all fields!'); return; }
+  if(!state.cal[day]) state.cal[day]=[];
+  state.cal[day].push({t:name,type});
+  renderCalendar();
+  document.getElementById('add-task-modal').classList.remove('open');
+  document.getElementById('task-name').value='';
+  showToast('Task added!');
+}
+
+async function generatePlan() {
+  const subject = document.getElementById('plan-subject').value||'Biology';
+  const date = document.getElementById('plan-date').value||'2026-06-20';
+  const btn = document.getElementById('gen-plan-btn');
+  btn.disabled=true; btn.innerHTML='<div class="dots"><span></span><span></span><span></span></div> Building...';
+
+  const prompt = `Create a 10-day study plan for a "${subject}" exam on ${date}. Today is June 10, 2026.
+Make it day-by-day with specific tasks (review, quiz, flashcards, rest). Max one line per day.
+End with 2 quick exam-day tips. Keep it concise and motivating.`;
+
+  document.getElementById('plan-result').style.display='block';
+  document.getElementById('plan-text').innerHTML='<div class="dots"><span></span><span></span><span></span></div> Claude is building your plan...';
+
+  try {
+    const text = await callClaude(prompt);
+    document.getElementById('plan-text').textContent = text;
+  } catch(e) {
+    document.getElementById('plan-text').textContent = getMockPlan(subject, date);
+  }
+
+  btn.disabled=false; btn.innerHTML='✨ Build my study plan';
+  showToast('Study plan ready!');
+}
+
+// =========================================================
+//  AI MODAL
+// =========================================================
+function showAIModal() { document.getElementById('ai-modal').classList.add('open'); }
+function closeAIModal() {
+  document.getElementById('ai-modal').classList.remove('open');
+  document.getElementById('ai-modal-result').style.display='none';
+  document.getElementById('ai-modal-text').textContent='';
+}
+
+async function askAI() {
+  const q = document.getElementById('ai-question').value.trim();
+  if(!q){ showToast('Type a question first!'); return; }
+  const btn = document.getElementById('ai-ask-btn');
+  btn.disabled=true; btn.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  document.getElementById('ai-modal-result').style.display='block';
+  document.getElementById('ai-modal-text').innerHTML='<div class="dots"><span></span><span></span><span></span></div> Thinking...';
+
+  try {
+    const text = await callClaude(q);
+    document.getElementById('ai-modal-text').textContent = text;
+  } catch(e) {
+    document.getElementById('ai-modal-text').textContent = 'AI is unavailable right now. To enable AI responses, add your Anthropic API key in the callClaude() function at the bottom of this file.';
+  }
+
+  btn.disabled=false; btn.innerHTML='Ask Claude →';
+}
+
+// =========================================================
+//  CLAUDE API
+// =========================================================
+async function callClaude(prompt) {
+  // To enable real AI: replace the URL below with your backend proxy
+  // or run a local server that forwards to api.anthropic.com/v1/messages
+  // with your ANTHROPIC_API_KEY. Direct browser calls are blocked by CORS.
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  if(!response.ok) throw new Error('API error');
+  const data = await response.json();
+  return data.content?.[0]?.text || '';
+}
+
+// =========================================================
+//  MOCK RESPONSES (fallback when no API key)
+// =========================================================
+function getMockResponse(label) {
+  const mocks = {
+    'Generate quiz': `Quiz: Cell Biology\n\n1. Which organelle produces ATP?\n   A) Nucleus  B) Mitochondria ✓  C) Ribosome  D) Golgi\n\n2. What is the function of the cell membrane?\n   A) Energy production  B) Protein synthesis  C) Selective permeability ✓  D) DNA storage\n\n3. Which process moves substances against the concentration gradient?\n   A) Diffusion  B) Osmosis  C) Active transport ✓  D) Facilitated diffusion`,
+    'Summarise notes': `Key concepts from your notes:\n\n• Cell Biology: Organelles (mitochondria, nucleus, Golgi), cell membrane structure, transport mechanisms\n• Genetics: DNA structure, replication, transcription, translation, Mendelian inheritance\n• Biochemistry: Enzyme kinetics, metabolic pathways, ATP production, protein structure`,
+    'Make flashcards': `Q: What is the powerhouse of the cell?\nA: Mitochondria — produces ATP via oxidative phosphorylation\n\nQ: Define osmosis\nA: Movement of water from low to high solute concentration across a semipermeable membrane\n\nQ: What is a gene?\nA: A segment of DNA that encodes for a specific protein or functional RNA molecule`,
+    'Find topic gaps': `Potential topic gaps in your notes:\n\n1. Cell signalling pathways (not covered)\n2. Epigenetics and gene regulation\n3. The citric acid cycle in detail\n4. CRISPR and gene editing technology\n5. Cancer biology and oncogenes`,
+  };
+  return mocks[label] || 'AI response would appear here with a valid API key.';
+}
+
+function getMockPlan(subject, date) {
+  return `📅 ${subject} Exam Study Plan — Target: ${date}\n
+Day 1 (Jun 10): Review core concepts from Chapter 1-2. Identify weak areas.
+Day 2 (Jun 11): Deep study on weakest topic. Make summary notes.
+Day 3 (Jun 12): Flashcard session (30 min). First practice quiz.
+Day 4 (Jun 13): Review Chapter 3-4. Watch any supplementary videos.
+Day 5 (Jun 14): 🛌 Rest day — light review only (20 min max).
+Day 6 (Jun 15): Full practice quiz. Note every wrong answer.
+Day 7 (Jun 16): Targeted review of quiz mistakes. New flashcards.
+Day 8 (Jun 17): Mixed review session — all topics. Timed practice.
+Day 9 (Jun 18): Final flashcard run. Read through all summary notes.
+Day 10 (Jun 19): 🛌 Light review only. Sleep early. Stay calm.
+
+💡 Exam day tips:
+1. Eat a proper breakfast and arrive 15 min early to settle nerves.
+2. Skim all questions first, answer what you know, then tackle harder ones.
+
+You've got this! 💪`;
+}
+
+// =========================================================
+//  TOAST
+// =========================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// =========================================================
+//  GLOBAL RIPPLE / TAP FEEDBACK
+//  Adds a satisfying click-feedback effect to every button,
+//  tab, nav item, and option across the whole app.
+// =========================================================
+function attachRipple(el, e) {
+  const rect = el.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement('span');
+  ripple.className = 'app-ripple';
+  ripple.style.width = ripple.style.height = size + 'px';
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left - size/2;
+  const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top - size/2;
+  ripple.style.left = x + 'px';
+  ripple.style.top = y + 'px';
+  el.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+}
+
+document.addEventListener('click', function(e) {
+  const target = e.target.closest('.btn, .nav-btn, .tab-btn, .option:not(.disabled), .conf-btn, .cal-cell, .ps-item');
+  if (target) attachRipple(target, e);
+}, true);
+
+// =========================================================
+//  KEYBOARD SHORTCUTS — makes the app feel like a real product
+// =========================================================
+document.addEventListener('keydown', function(e) {
+  // Esc closes any open modal
+  if (e.key === 'Escape') {
+    document.getElementById('ai-modal')?.classList.remove('open');
+    document.getElementById('add-task-modal')?.classList.remove('open');
+  }
+  // Space flips the active flashcard when on that page
+  if (e.code === 'Space' && state.page === 'flashcards' && !state.flash.done) {
+    const tag = document.activeElement.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      e.preventDefault();
+      flipCard();
+    }
+  }
+});
+
+// =========================================================
+//  CLICK OUTSIDE MODAL TO CLOSE
+// =========================================================
+document.getElementById('ai-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeAIModal();
+});
+document.getElementById('add-task-modal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+});
+
+// =========================================================
+//  INIT
+// =========================================================
+function init() {
+  renderOverview();
+  renderNotes();
+  renderFlashcard();
+  renderCalendar();
+  // init quiz
+  state.quiz.active = true;
+  renderQuizQuestion();
+  // little welcome toast so it's obvious JS is alive
+  setTimeout(() => showToast('👋 Welcome back! Everything is interactive — try clicking around.'), 500);
+}
+
+init();
+</script>
+</body>
+</html>
